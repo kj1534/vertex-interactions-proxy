@@ -1,0 +1,37 @@
+# 放入 nginx 的 http 配置中，按实际情况调整域名和证书路径。
+server {
+    listen 443 ssl;
+    server_name proxy.example.com;
+    ssl_certificate /etc/nginx/tls/fullchain.pem;
+    ssl_certificate_key /etc/nginx/tls/privkey.pem;
+
+    # 请求体由网关限流，超限时返回 JSON。
+    client_max_body_size 0;
+    # 启用 ?key= 鉴权时，默认 access_log 中的 $request 会把密钥写入日志。
+    # 保持关闭，或在 http 块中自定义 log_format，只记录方法、状态码等字段。
+    # 日志格式应避开 $request、$request_uri、$args、$query_string 和 $arg_key。
+    access_log off;
+    # access_log off 不影响继承的 error_log。上游故障可能记录带 ?key= 的原始请求行。
+    # 强烈建议使用 X-Goog-Api-Key 或 Authorization 请求头。
+    # Linux 上若必须接收 ?key=，可在这个专用 server 块丢弃错误日志，并检查 location 级覆盖。
+    # error_log /dev/null;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy no-referrer always;
+
+    location / {
+        # 不带 URI，保留网关需要校验的原始路径和查询串。
+        proxy_pass http://127.0.0.1:8320;
+        proxy_http_version 1.1;
+        proxy_set_header Host $proxy_host;
+        proxy_set_header Connection "";
+        proxy_set_header Forwarded "";
+        proxy_set_header X-Forwarded-For "";
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_request_buffering off;
+        proxy_ignore_headers X-Accel-Buffering X-Accel-Redirect;
+        proxy_read_timeout 1800s;
+        gzip off;
+    }
+}

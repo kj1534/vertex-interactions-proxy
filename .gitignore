@@ -1,0 +1,13 @@
+# Local runtime config and secrets
+config.yaml
+config.local.yaml
+*.local.yaml
+service-account*.json
+*.pem
+*.key
+
+# Built binaries
+vertex-interactions-proxy
+vertex-interactions-proxy.exe
+vertex-interactions-proxy-*
+dist/

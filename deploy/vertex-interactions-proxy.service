@@ -1,0 +1,23 @@
+[Unit]
+Description=Vertex AI Interactions reverse proxy
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=vertex-interactions-proxy
+Group=vertex-interactions-proxy
+WorkingDirectory=/etc/vertex-interactions-proxy
+ExecStart=/usr/local/bin/vertex-interactions-proxy -config /etc/vertex-interactions-proxy/config.yaml
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=3s
+TimeoutStopSec=40s
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

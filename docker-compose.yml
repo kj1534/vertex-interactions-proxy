@@ -1,0 +1,11 @@
+services:
+  gateway:
+    build: .
+    environment:
+      VERTEX_PROXY_LISTEN: "0.0.0.0:8320"
+    ports:
+      - "127.0.0.1:8320:8320"
+    volumes:
+      # Mount the directory so SIGHUP sees the new inode after an atomic host-side config replacement.
+      - ./config:/etc/vertex-interactions-proxy:ro
+    restart: unless-stopped

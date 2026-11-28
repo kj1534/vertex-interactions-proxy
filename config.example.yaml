@@ -1,0 +1,59 @@
+listen: "127.0.0.1:8320"
+
+auth:
+  # 用 openssl rand -hex 32 生成随机密钥，再把它填入列表。
+  api_keys: []
+  # api_keys 也支持以下对象写法。account 和 fallback_on_429 不能同时启用。
+  #   - name: "client"
+  #     key: "<填写随机生成的密钥>"
+  #     account: "primary"
+  #     fallback_on_429: false
+  # 客户端需要通过 ?key= 查询参数发送密钥时可设为 true。
+  allow_query_key: false
+
+vertex:
+  # 相对路径以当前 YAML 文件所在目录为基准。
+  credentials_file: "./service-account.json"
+  # 使用 ADC 时，移除 credentials_file，启用 use_adc 并填写 project_id。
+  # use_adc: true
+  project_id: ""
+  location: "global"
+  api_version: "v1beta1"
+  # 留空时，经典 Gemini 模型操作沿用 api_version。
+  models_api_version: ""
+  endpoint: ""
+  proxy_url: ""
+  # 仅未绑定且启用 fallback_on_429 的无状态请求使用该策略。
+  routing_strategy: "ordered"  # 或 "round_robin"
+  cooldown_429: "60s"
+  # 使用命名账号时，移除顶层 credentials_file 和 use_adc。首项是主账号。
+  # accounts:
+  #   - name: "primary"
+  #     credentials_file: "./service-account.json"
+  #   - name: "secondary"
+  #     use_adc: true
+  #     project_id: "<填写 Google Cloud 项目 ID>"
+  #     location: "us-central1"
+  #     # endpoint: "https://us-central1-aiplatform.googleapis.com"
+
+models:
+  # 创建 Interaction 时仅校验显式 model，仅含 agent 的请求不受限。
+  enforce_allowlist: false
+  items:
+    - id: "gemini-3.5-flash"
+      display_name: "Gemini 3.5 Flash"
+      # upstream_model: "gemini-3.5-flash"
+      # account: "primary"
+
+metrics:
+  # 启用后，通过网关 API Key 鉴权的 GET 请求可抓取 Prometheus 指标。
+  enabled: false
+  path: "/metrics"
+
+limits:
+  max_request_body_bytes: 33554432
+  max_concurrent_buffered_requests: 16
+  upload_read_timeout: "60s"
+  response_header_timeout: "5m"
+  idle_conn_timeout: "90s"
+  shutdown_timeout: "30s"
